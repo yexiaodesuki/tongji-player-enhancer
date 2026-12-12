@@ -9,6 +9,7 @@
 ## 功能
 
 - **最高 16 倍速**：提供 0.5x～16x 常用速度选项，记忆上次选择。
+- **首集自动播放**：进入课程视频页后，自动播放视频。
 - **自动播放下一集**：视频自然结束后，从播放列表定位下一集并跳转。
 - **后台暂停恢复**：检测到页面失焦或最小化隐藏或者被遮挡发生暂停时，保持持续播放。
 - **音量控制**：可调节音量，默认自动调成静音，并记住上次设置。
@@ -40,10 +41,10 @@ https://rdjy.tongji.edu.cn/jjfz/play*
 
 仓库发布后，可以打开脚本文件的 **Raw** 页面。若浏览器已安装 Tampermonkey，通常会提示安装用户脚本。
 
-脚本 Raw 地址（将 `YOUR_GITHUB_USERNAME` 替换为仓库所有者用户名）：
+脚本 Raw 地址：
 
 ```text
-https://raw.githubusercontent.com/YOUR_GITHUB_USERNAME/tongji-player-enhancer/main/Tongji_Player_Enhancer_Pro.user.js
+https://raw.githubusercontent.com/yexiaodesuki/tongji-player-enhancer/main/Tongji_Player_Enhancer_Pro.user.js
 ```
 
 如需 Tampermonkey 自动检查更新，可在脚本头部补充以下元数据，并将用户名替换为真实值：
@@ -61,6 +62,7 @@ https://raw.githubusercontent.com/YOUR_GITHUB_USERNAME/tongji-player-enhancer/ma
 |---|---:|---|
 | 播放速度 | 2x | 可在面板选择 0.5x～16x；会记住选择 |
 | 音量 | 0% | 默认静音，适合浏览器允许的静音自动播放；可拖动音量滑块 |
+| 首次进入课程自动播放 | 开启 | 等待首集媒体就绪后自动播放启动 |
 | 自动播放下一集 | 开启 | 当前视频自然结束后定位并跳转下一集 |
 | 后台暂停时自动恢复 | 开启 | 检测到后台暂停后尝试调用 `video.play()` 恢复 |
 
@@ -86,8 +88,6 @@ P2P 兼容层只针对调用栈中包含 `xgplayer-p2p.min.js`、且目标速度
 - 自动下一集的一次性目标标记保存在当前标签页的 `sessionStorage`。
 - 脚本只在元数据中声明的同济培训视频页面运行。
 
-## 常见问题
-
 ### 1. 页面没有出现悬浮面板
 
 - 检查 Tampermonkey 是否启用。
@@ -95,13 +95,19 @@ P2P 兼容层只针对调用栈中包含 `xgplayer-p2p.min.js`、且目标速度
 - 确认当前页面地址匹配 `rdjy.tongji.edu.cn/jjfz/play`。
 - 刷新页面后打开开发者工具 Console，查看是否有脚本语法错误。
 
-### 2. 自动下一集提示无法定位当前集
+### 2. 首集没有自动播放
+
+- 检查面板中的“首次进入课程自动播放”是否开启。
+- 等待媒体加载完成。
+- 如果浏览器拒绝自动播放，点击一次页面播放按钮；这是浏览器的用户手势策略，不是脚本可以保证绕过的限制。
+
+### 3. 自动下一集提示无法定位当前集
 
 - 确认页面右侧/下方存在播放列表。
 - 查看 Console 中的 `[同济增强] 当前集识别失败` 诊断信息。
 - 网站可能调整了播放列表结构或“正在播放”文字，需要更新选择器适配。
 
-### 3. 长视频仍然只能 2x
+### 4. 长视频仍然只能 2x
 
 - 确认当前视频使用的 P2P 模块仍为 `xgplayer-p2p.min.js`。
 - 查看 Console 是否出现 `[同济增强] P2P 倍速覆盖已拦截`。
@@ -113,7 +119,7 @@ window.__tjPlayerEnhancerDiagnostics
 
 其中包含目标倍速、实际倍速、P2P 拦截统计和自动播放开关状态。
 
-### 4. 后台播放仍然暂停
+### 5. 后台播放仍然暂停
 
 浏览器可能冻结后台页面。可在 Chrome/Edge 的性能或内存节省设置中，将培训网站加入“始终保持活动状态”一类的例外名单。不同浏览器版本的选项名称可能不同。
 
